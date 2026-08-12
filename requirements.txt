@@ -1,0 +1,22 @@
+# Core framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+pydantic==2.9.2
+pydantic-settings==2.6.1
+
+# HTTP client (for fetching Google Sheets CSV)
+httpx==0.27.2
+
+# Google Sheets API (optional — only needed for private sheets)
+# Uncomment if you need Sheets API access:
+# google-auth==2.35.0
+# google-api-python-client==2.152.0
+
+# CLI
+click==8.1.7
+
+# Testing
+pytest==8.3.3
+pytest-asyncio==0.24.0
+httpx==0.27.2

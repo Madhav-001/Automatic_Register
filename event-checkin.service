@@ -1,0 +1,18 @@
+[Unit]
+Description=Event Check-In System
+After=network.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/event-checkin
+ExecStart=/home/pi/event-checkin/.venv/bin/event-checkin start
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

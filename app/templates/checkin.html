@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Check-In</title>
+  <link rel="stylesheet" href="/static/css/checkin.css" />
+</head>
+<body class="checkin-body">
+
+  <!-- Header -->
+  <header class="checkin-header">
+    <h1 id="event-title">EVENT CHECK-IN</h1>
+    <div id="connection-status" class="status-pill status-online">● ONLINE</div>
+  </header>
+
+  <!-- Main card -->
+  <main class="checkin-main">
+
+    <!-- Input panel -->
+    <section id="input-panel" class="panel panel-input">
+      <p class="input-hint">Enter Phone Number or Email Address</p>
+      <div class="input-row">
+        <input
+          type="text"
+          id="identifier-input"
+          class="big-input"
+          placeholder="Phone or Email"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-label="Phone number or email address"
+          aria-required="true"
+        />
+        <button id="verify-btn" class="btn btn-verify" aria-label="Verify attendee">
+          VERIFY
+        </button>
+      </div>
+      <p class="input-hint-sub">Press <kbd>Enter</kbd> to verify &nbsp;|&nbsp; <kbd>Esc</kbd> to clear</p>
+    </section>
+
+    <!-- Result: VERIFIED -->
+    <section id="result-verified" class="panel panel-result panel-verified" hidden aria-live="assertive">
+      <div class="result-icon">✓</div>
+      <div class="result-status">VERIFIED</div>
+      <div class="result-name" id="res-name"></div>
+      <div class="result-details">
+        <div class="detail-row" id="res-reg-row">
+          <span class="detail-label">Registration</span>
+          <span class="detail-value" id="res-reg"></span>
+        </div>
+        <div class="detail-row" id="res-org-row">
+          <span class="detail-label">Organisation</span>
+          <span class="detail-value" id="res-org"></span>
+        </div>
+        <div class="detail-row" id="res-card-row">
+          <span class="detail-label">ID Card</span>
+          <span class="detail-value" id="res-card"></span>
+        </div>
+        <div class="detail-row" id="res-tag-row">
+          <span class="detail-label">Tag</span>
+          <span class="detail-value" id="res-tag"></span>
+        </div>
+      </div>
+      <div class="checkin-badge">CHECK-IN SUCCESSFUL</div>
+      <div class="countdown" id="countdown-verified"></div>
+    </section>
+
+    <!-- Result: ALREADY CHECKED IN -->
+    <section id="result-duplicate" class="panel panel-result panel-duplicate" hidden aria-live="assertive">
+      <div class="result-icon">⚠</div>
+      <div class="result-status">ALREADY CHECKED IN</div>
+      <div class="result-name" id="dup-name"></div>
+      <div class="result-details">
+        <div class="detail-row">
+          <span class="detail-label">First check-in</span>
+          <span class="detail-value" id="dup-time"></span>
+        </div>
+        <div class="detail-row" id="dup-card-row">
+          <span class="detail-label">ID Card</span>
+          <span class="detail-value" id="dup-card"></span>
+        </div>
+        <div class="detail-row" id="dup-tag-row">
+          <span class="detail-label">Tag</span>
+          <span class="detail-value" id="dup-tag"></span>
+        </div>
+      </div>
+      <div class="hint-text">Contact the event administrator if this is an error.</div>
+      <div class="countdown" id="countdown-duplicate"></div>
+    </section>
+
+    <!-- Result: NOT REGISTERED -->
+    <section id="result-notfound" class="panel panel-result panel-notfound" hidden aria-live="assertive">
+      <div class="result-icon">✕</div>
+      <div class="result-status">NOT FOUND</div>
+      <div class="result-name">This attendee is not registered.</div>
+      <div class="hint-text">Please register at the registration desk.</div>
+      <div class="countdown" id="countdown-notfound"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="checkin-footer">
+    <a href="/admin" class="admin-link">Admin</a>
+    <span id="stats-display"></span>
+  </footer>
+
+  <!-- Audio feedback (silent by default — uses Web Audio API tone) -->
+  <audio id="audio-success" preload="auto"></audio>
+  <audio id="audio-error" preload="auto"></audio>
+
+  <script src="/static/js/checkin.js"></script>
+</body>
+</html>

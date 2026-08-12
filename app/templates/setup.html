@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Import Setup — Event Check-In</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="/" class="nav-brand">🎫 Event Check-In</a>
+    <div class="nav-links">
+      <a href="/checkin">Check-In</a>
+      <a href="/setup" class="active">Import</a>
+      <a href="/admin">Dashboard</a>
+      <button id="logout-btn" class="btn btn-sm btn-secondary">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container" id="app">
+    <div id="auth-guard" hidden>
+      <p>You need to be logged in. <a href="/login?next=/setup">Login</a></p>
+    </div>
+
+    <div id="main-content" hidden>
+      <h2>Import Registrations</h2>
+
+      <!-- Step 1: Source -->
+      <div class="step-card" id="step-source">
+        <h3>Step 1 — Google Sheet Source</h3>
+        <label for="sheet-url">Google Sheets URL or CSV Export URL
+          <input
+            type="url"
+            id="sheet-url"
+            class="form-input"
+            placeholder="https://docs.google.com/spreadsheets/d/..."
+            aria-label="Google Sheet URL"
+          />
+        </label>
+
+        <fieldset class="radio-group">
+          <legend>Import Method</legend>
+          <label>
+            <input type="radio" name="import-method" value="csv" checked />
+            Shared link — <em>Anyone with the link can view</em>
+            <span style="font-size:0.78rem;color:var(--color-text-muted);display:block;margin-left:1.4rem">
+              In Google Sheets: Share → General access → Anyone with the link → Viewer
+            </span>
+          </label>
+          <label style="margin-top:0.5rem">
+            <input type="radio" name="import-method" value="api" />
+            Google Sheets API (private sheet, requires service account)
+          </label>
+        </fieldset>
+
+        <div id="csv-notice" class="info-box">
+          <strong>How to share your sheet:</strong><br/>
+          1. Open your Google Sheet &nbsp;→&nbsp;
+          2. Click <strong>Share</strong> (top-right) &nbsp;→&nbsp;
+          3. Under <em>General access</em> change <strong>Restricted</strong> to
+             <strong>Anyone with the link</strong> &nbsp;→&nbsp;
+          4. Role: <strong>Viewer</strong> &nbsp;→&nbsp;
+          5. Click <strong>Done</strong>, then paste the sheet URL above.
+        </div>
+
+        <div id="api-notice" class="info-box" hidden>
+          <strong>Service account setup required.</strong>
+          Make sure <code>secrets/google-service-account.json</code> exists and
+          the sheet is shared with the service account email.
+          See the README for setup instructions.
+        </div>
+
+        <label for="sheet-name">Sheet Tab Name (optional, default: Sheet1)
+          <input type="text" id="sheet-name" class="form-input" placeholder="Sheet1" aria-label="Sheet name" />
+        </label>
+
+        <button id="fetch-btn" class="btn btn-primary">Fetch &amp; Preview</button>
+        <div id="fetch-error" class="error-msg" hidden></div>
+      </div>
+
+      <!-- Step 2: Column Mapping -->
+      <div class="step-card" id="step-mapping" hidden>
+        <h3>Step 2 — Column Mapping</h3>
+        <p>Map your sheet columns to the system fields. Fields marked <strong>*</strong> are important.</p>
+
+        <div id="mapping-grid" class="mapping-grid"></div>
+
+        <h4>Preview (<span id="preview-total">0</span> total rows — showing first 10)</h4>
+        <div class="table-wrap">
+          <table class="data-table" id="preview-table">
+            <thead id="preview-thead"></thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+        </div>
+
+        <button id="validate-btn" class="btn btn-secondary">Validate &amp; Check for Issues</button>
+        <div id="warnings-block" class="warnings-block" hidden></div>
+
+        <button id="import-btn" class="btn btn-primary" style="margin-top:1rem">▶ Start Import</button>
+        <div id="import-error" class="error-msg" hidden></div>
+      </div>
+
+      <!-- Step 3: Result -->
+      <div class="step-card" id="step-result" hidden>
+        <h3>Step 3 — Import Complete</h3>
+        <div id="import-result" class="import-result-block"></div>
+        <div class="step-actions">
+          <a href="/admin" class="btn btn-primary">View Dashboard</a>
+          <a href="/checkin" class="btn btn-secondary">Go to Check-In</a>
+          <button id="import-again-btn" class="btn btn-secondary">Import Again</button>
+        </div>
+      </div>
+
+      <!-- Import history -->
+      <section style="margin-top:2rem">
+        <h3>Import History</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="history-table">
+            <thead>
+              <tr>
+                <th>Date</th><th>Source</th><th>Read</th>
+                <th>Created</th><th>Updated</th><th>Failed</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/static/js/setup.js"></script>
+</body>
+</html>

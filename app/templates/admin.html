@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Event Check-In</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+  <link rel="stylesheet" href="/static/css/admin.css" />
+  <style>
+    /* Widen the admin container beyond the default 960px */
+    #app.container { max-width: 1200px; }
+  </style>
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="/" class="nav-brand">🎫 Event Check-In</a>
+    <div class="nav-links">
+      <a href="/checkin">Check-In</a>
+      <a href="/setup">Import</a>
+      <a href="/admin" class="active">Dashboard</a>
+      <button id="logout-btn" class="btn btn-sm btn-secondary">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container" id="app">
+
+    <!-- Auth guard -->
+    <div id="auth-guard" hidden>
+      <p style="margin-top:2rem">
+        You need to be logged in.
+        <a href="/login?next=/admin">Login →</a>
+      </p>
+    </div>
+
+    <div id="main-content" hidden>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:0.5rem">
+        <h2 style="margin:0">Dashboard</h2>
+        <span id="last-updated" style="font-size:0.78rem;color:var(--color-text-muted)"></span>
+      </div>
+
+      <!-- ── Stats cards ───────────────────────────────── -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Registered</div>
+          <div class="stat-value" id="stat-total">—</div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-label">Checked In</div>
+          <div class="stat-value" id="stat-checkedin">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Remaining</div>
+          <div class="stat-value" id="stat-remaining">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Check-In Rate (last 1 h)</div>
+          <div class="stat-value" id="stat-rate">—</div>
+        </div>
+        <div class="stat-card stat-card-yellow">
+          <div class="stat-label">Duplicate Attempts</div>
+          <div class="stat-value" id="stat-dup">—</div>
+        </div>
+        <div class="stat-card stat-card-red">
+          <div class="stat-label">Failed Lookups (1 h)</div>
+          <div class="stat-value" id="stat-failed">—</div>
+        </div>
+      </div>
+
+      <!-- ── Progress bar ──────────────────────────────── -->
+      <div class="progress-container">
+        <div class="progress-header">
+          <span class="progress-title">Check-In Progress</span>
+          <span class="progress-pct-label">
+            <span id="progress-pct">0%</span>
+            <span id="progress-counts" style="font-size:0.78rem;font-weight:400;color:var(--color-text-muted);margin-left:0.5rem"></span>
+          </span>
+        </div>
+        <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+          <div id="progress-fill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- ── Action buttons ────────────────────────────── -->
+      <div class="admin-actions">
+        <button id="refresh-btn" class="btn btn-primary">↻ Refresh</button>
+        <button id="sync-btn" class="btn btn-secondary">☁ Sync Now</button>
+        <a href="/api/admin/export/attendees" class="btn btn-secondary" target="_blank">↓ Attendees CSV</a>
+        <a href="/api/admin/export/checkins"  class="btn btn-secondary" target="_blank">↓ Check-Ins CSV</a>
+        <button id="backup-btn" class="btn btn-secondary">💾 Backup DB</button>
+      </div>
+
+      <!-- ── Recent Check-Ins ───────────────────────────── -->
+      <section>
+        <div class="section-header">
+          <h3>Recent Check-Ins</h3>
+          <span id="recent-count" style="font-size:0.8rem;color:var(--color-text-muted)"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="recent-table">
+            <thead>
+              <tr>
+                <th class="col-time">Time</th>
+                <th class="col-name">Name</th>
+                <th class="col-card">ID Card</th>
+                <th class="col-tag">Tag</th>
+                <th class="col-result">Result</th>
+              </tr>
+            </thead>
+            <tbody id="recent-tbody">
+              <tr><td colspan="5" class="empty-state">No check-ins yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Attendee Management ───────────────────────── -->
+      <section>
+        <div class="section-header">
+          <h3>Attendee Management</h3>
+          <span id="attendee-count" style="font-size:0.8rem;color:var(--color-text-muted)"></span>
+        </div>
+
+        <div class="search-bar">
+          <input
+            type="text"
+            id="attendee-search"
+            class="form-input"
+            placeholder="Search name, reg ID, ID card…"
+            aria-label="Search attendees"
+          />
+          <label>
+            <input type="checkbox" id="filter-checkedin" />
+            Checked-in only
+          </label>
+          <button id="search-btn" class="btn btn-primary">Search</button>
+          <button id="clear-search-btn" class="btn btn-secondary">Clear</button>
+        </div>
+
+        <div class="attendee-table-wrap table-wrap">
+          <table class="data-table" id="attendee-table">
+            <thead>
+              <tr>
+                <th class="col-id">#</th>
+                <th class="col-name">Name</th>
+                <th class="col-reg">Reg ID</th>
+                <th class="col-org">Organisation</th>
+                <th class="col-card">ID Card</th>
+                <th class="col-tag">Tag</th>
+                <th class="col-ci">Checked In</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="attendee-tbody">
+              <tr><td colspan="8" class="empty-state">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="attendee-pagination" class="pagination"></div>
+      </section>
+
+      <!-- ── Last Import ───────────────────────────────── -->
+      <section id="import-status-section" style="margin-bottom:3rem">
+        <h3>Last Import</h3>
+        <div id="import-status-block" class="import-status-block">Loading…</div>
+      </section>
+    </div><!-- /main-content -->
+  </div><!-- /container -->
+
+  <!-- ═══ Assign ID / Tag Modal ═══════════════════════ -->
+  <div id="assign-modal" class="modal-overlay" hidden
+       role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Assign ID / Tag</h3>
+      <p id="modal-attendee-name" class="modal-attendee"></p>
+      <div class="modal-fields">
+        <label>
+          ID Card Number
+          <input type="text" id="modal-id-card" class="form-input"
+                 placeholder="e.g. A-0001 — leave blank to auto-assign" />
+        </label>
+        <label>
+          Tag Number
+          <input type="text" id="modal-tag" class="form-input"
+                 placeholder="e.g. T-0001 — leave blank to auto-assign" />
+        </label>
+      </div>
+      <div id="modal-error" class="error-msg" hidden></div>
+      <div class="modal-actions">
+        <button id="modal-save" class="btn btn-primary">Assign</button>
+        <button id="modal-cancel" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Reset Check-In Modal ════════════════════════ -->
+  <div id="reset-modal" class="modal-overlay" hidden
+       role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal">
+      <h3 id="reset-modal-title">Reset Check-In</h3>
+      <p id="reset-attendee-name" class="modal-attendee"></p>
+      <label>
+        Reason <span style="color:var(--color-text-muted);font-size:0.8rem">(saved in audit log)</span>
+        <input type="text" id="reset-reason" class="form-input"
+               placeholder="e.g. Wrong person scanned" style="margin-top:0.4rem" />
+      </label>
+      <div id="reset-error" class="error-msg" hidden></div>
+      <div class="modal-actions">
+        <button id="reset-confirm" class="btn btn-danger">Reset Check-In</button>
+        <button id="reset-cancel" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

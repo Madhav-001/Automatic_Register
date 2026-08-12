@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Check-In System</title>
+  <link rel="stylesheet" href="/static/css/main.css" />
+</head>
+<body>
+  <div class="container landing-container">
+    <h1>🎫 Event Check-In System</h1>
+    <p class="subtitle">Fast, offline-capable event registration verification</p>
+
+    <div class="card-grid">
+      <a href="/checkin" class="nav-card nav-checkin">
+        <div class="card-icon">✓</div>
+        <div class="card-title">Check-In</div>
+        <div class="card-desc">Verify attendees at the entrance</div>
+      </a>
+
+      <a href="/admin" class="nav-card nav-admin">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Dashboard</div>
+        <div class="card-desc">View statistics and manage check-ins</div>
+      </a>
+
+      <a href="/setup" class="nav-card nav-setup">
+        <div class="card-icon">⚙</div>
+        <div class="card-title">Import / Setup</div>
+        <div class="card-desc">Import registrations from Google Sheets</div>
+      </a>
+    </div>
+
+    <div id="quick-stats" class="quick-stats">Loading...</div>
+  </div>
+
+  <script>
+    fetch('/api/health')
+      .then(r => r.json())
+      .then(d => {
+        const pct = d.attendees ? Math.round(d.checked_in / d.attendees * 100) : 0;
+        document.getElementById('quick-stats').innerHTML =
+          `<strong>${d.attendees.toLocaleString()}</strong> registered &nbsp;|&nbsp; ` +
+          `<strong>${d.checked_in.toLocaleString()}</strong> checked in &nbsp;|&nbsp; ` +
+          `<strong>${pct}%</strong> check-in rate`;
+      })
+      .catch(() => {
+        document.getElementById('quick-stats').textContent = 'Unable to load stats';
+      });
+  </script>
+</body>
+</html>
